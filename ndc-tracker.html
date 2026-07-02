@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDC 26 Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#0c0e0d;--bg2:#131715;--bg3:#1a1f1c;--bg4:#222925;
+  --fg:#e4ece7;--fg2:#8fa898;--fg3:#5a7565;
+  --accent:#e8a825;--accent2:#d4941a;--accentGlow:rgba(232,168,37,.12);
+  --green:#34d399;--greenDim:#16a34a;--greenGlow:rgba(52,211,153,.1);
+  --red:#f87171;--redGlow:rgba(248,113,113,.1);
+  --border:#1e2b24;--border2:#2a3d32;
+  --radius:14px;--radiusSm:10px;--radiusXs:7px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--fg);
+  min-height:100vh;line-height:1.6;overflow-x:hidden;
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+.bg-fx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-fx .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.5;animation:orbMove 25s ease-in-out infinite alternate}
+.bg-fx .orb:nth-child(1){width:400px;height:400px;background:rgba(232,168,37,.06);top:-10%;left:-5%;animation-delay:0s}
+.bg-fx .orb:nth-child(2){width:500px;height:500px;background:rgba(52,211,153,.04);bottom:-15%;right:-10%;animation-delay:-8s;animation-duration:30s}
+.bg-fx .orb:nth-child(3){width:300px;height:300px;background:rgba(232,168,37,.03);top:50%;left:60%;animation-delay:-15s;animation-duration:22s}
+@keyframes orbMove{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(60px,-50px) scale(1.15)}
+  100%{transform:translate(-30px,40px) scale(.9)}
+}
+
+.app{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:24px 16px 80px}
+
+.hero{text-align:center;padding:48px 0 32px}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--accentGlow);border:1px solid rgba(232,168,37,.2);
+  padding:5px 16px;border-radius:20px;font-size:13px;color:var(--accent);
+  font-weight:500;margin-bottom:18px;
+}
+.hero h1{
+  font-family:'Space Grotesk','Hind Siliguri',sans-serif;
+  font-size:clamp(26px,5.5vw,44px);font-weight:700;letter-spacing:-.5px;
+  line-height:1.15;
+}
+.hero h1 .hl{color:var(--accent)}
+.hero p{color:var(--fg2);font-size:15px;margin-top:10px;max-width:440px;margin-inline:auto}
+
+.overall{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:22px 24px;margin-bottom:24px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;
+}
+.overall-left{flex:1;min-width:180px}
+.overall-label{font-size:15px;font-weight:600}
+.overall-sub{font-size:12px;color:var(--fg2);margin-top:2px}
+.overall-right{display:flex;align-items:center;gap:16px}
+.overall-pct{
+  font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--accent);
+  min-width:72px;text-align:right;
+}
+.overall-bar{width:100%;height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:10px}
+.overall-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .5s cubic-bezier(.4,0,.2,1);position:relative}
+.overall-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);animation:shimmer 2.5s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-wrap{
+  flex:1;min-width:200px;position:relative;
+}
+.search-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--fg3);font-size:14px;pointer-events:none}
+.search-wrap input{
+  width:100%;padding:11px 14px 11px 40px;border-radius:var(--radiusSm);
+  border:1px solid var(--border);background:var(--bg2);color:var(--fg);
+  font-family:'Hind Siliguri',sans-serif;font-size:14px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-wrap input::placeholder{color:var(--fg3)}
+.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentGlow)}
+.btn-reset{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:11px 20px;border-radius:var(--radiusSm);
+  border:1px solid rgba(248,113,113,.25);background:transparent;color:var(--red);
+  font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn-reset:hover{background:var(--redGlow);border-color:var(--red)}
+
+.no-result{
+  text-align:center;padding:48px 20px;color:var(--fg3);font-size:15px;display:none;
+}
+.no-result i{font-size:32px;display:block;margin-bottom:12px;opacity:.5}
+
+.subject-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:16px;overflow:hidden;transition:border-color .25s;
+}
+.subject-card:hover{border-color:var(--border2)}
+.subject-card.hidden{display:none}
+
+.sub-header{
+  padding:20px 22px;cursor:pointer;display:flex;align-items:center;gap:14px;
+  user-select:none;transition:background .2s;
+}
+.sub-header:hover{background:var(--bg3)}
+.sub-icon{
+  width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.sub-info{flex:1;min-width:0}
+.sub-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub-name{font-size:16px;font-weight:600}
+.sub-code{font-size:11px;color:var(--fg3);background:var(--border);padding:2px 9px;border-radius:5px}
+.sub-progress-row{display:flex;align-items:center;gap:10px;margin-top:7px}
+.sub-bar{flex:1;max-width:180px;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.sub-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.sub-count{font-size:12px;color:var(--fg2);white-space:nowrap}
+.sub-pct{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;white-space:nowrap}
+.sub-chevron{color:var(--fg3);transition:transform .3s;font-size:14px}
+.sub-chevron.open{transform:rotate(180deg)}
+
+.sub-body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+.sub-body.open{max-height:8000px}
+
+.sec-div{display:flex;align-items:center;gap:10px;padding:14px 22px 6px}
+.sec-div::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.sec-label i{font-size:5px;vertical-align:middle}
+
+.chk-item{
+  display:flex;align-items:flex-start;gap:12px;padding:11px 22px;cursor:pointer;
+  transition:background .2s,border-color .2s;border-left:3px solid transparent;
+  position:relative;
+}
+.chk-item:hover{background:var(--bg3);border-left-color:var(--border2)}
+.chk-item.done{background:var(--greenGlow);border-left-color:var(--green)}
+.chk-item.filtered-out{display:none}
+.chk-item input{position:absolute;opacity:0;width:21px;height:21px;left:22px;top:11px;margin:0;cursor:pointer;z-index:3}
+.chk-box{
+  width:21px;height:21px;min-width:21px;border:2px solid var(--border2);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+  transition:all .25s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;
+  pointer-events:none;
+}
+.chk-box::before{
+  content:'';position:absolute;inset:0;border-radius:4px;
+  background:var(--green);transform:scale(0);transition:transform .25s cubic-bezier(.4,0,.2,1);
+}
+.chk-box i{position:relative;z-index:2;font-size:10px;color:var(--bg);opacity:0;transform:scale(0);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.chk-item.done .chk-box{border-color:var(--green);box-shadow:0 0 10px rgba(52,211,153,.25)}
+.chk-item.done .chk-box::before{transform:scale(1)}
+.chk-item.done .chk-box i{opacity:1;transform:scale(1)}
+.chk-item.done .chk-title{color:var(--green);text-decoration:line-through;text-decoration-color:rgba(52,211,153,.35)}
+.chk-item.done .chk-meta{opacity:.35}
+.chk-title{font-size:14.5px;font-weight:500;transition:color .2s;line-height:1.45;pointer-events:none}
+.chk-meta{font-size:12px;color:var(--fg2);margin-top:1px;transition:opacity .2s;pointer-events:none}
+.chk-meta .author{font-weight:500}
+
+.toast-box{position:fixed;bottom:20px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  pointer-events:auto;
+  background:var(--bg3);border:1px solid var(--green);color:var(--fg);
+  padding:10px 18px;border-radius:var(--radiusSm);font-size:13px;
+  display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 30px rgba(0,0,0,.45);
+  animation:toastIn .35s cubic-bezier(.34,1.56,.64,1),toastOut .3s ease 2.2s forwards;
+}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{opacity:0;transform:translateY(16px)}}
+
+.modal-overlay{
+  position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:32px;max-width:370px;width:92%;text-align:center;
+  animation:modalPop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalPop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{
+  width:52px;height:52px;border-radius:50%;background:var(--redGlow);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+}
+.modal-icon i{font-size:22px;color:var(--red)}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:6px}
+.modal-desc{font-size:13px;color:var(--fg2);margin-bottom:22px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.modal-btn{
+  padding:10px 22px;border-radius:var(--radiusSm);font-family:'Hind Siliguri',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border:none;
+}
+.modal-btn.cancel{background:transparent;border:1px solid var(--border);color:var(--fg)}
+.modal-btn.cancel:hover{background:var(--bg3)}
+.modal-btn.danger{background:var(--red);color:#fff;font-weight:600}
+.modal-btn.danger:hover{opacity:.85}
+
+@keyframes chkPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.3)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
+.pulse{animation:chkPulse .5s ease}
+
+@media(max-width:600px){
+  .app{padding:16px 10px 60px}
+  .hero{padding:32px 0 20px}
+  .overall{padding:16px 18px}
+  .overall-pct{font-size:26px}
+  .sub-header{padding:16px 16px}
+  .chk-item{padding:10px 16px}
+  .chk-item input{left:16px}
+  .sec-div{padding:12px 16px 4px}
+  .toolbar{flex-direction:column}
+  .btn-reset{justify-content:center}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-fx" aria-hidden="true"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="app">
+
+  <header class="hero">
+    <div class="hero-badge"><i class="fas fa-graduation-cap"></i> NDC — SSC 2026</div>
+    <h1>সিলেবাস <span class="hl">ট্র্যাকার</span></h1>
+    <p>পড়া শেষ করলে চেকবক্সে ক্লিক করুন — সব অটোমেটিক সেভ হবে</p>
+  </header>
+
+  <div class="overall">
+    <div class="overall-left">
+      <div class="overall-label">সামগ্রিক অগ্রগতি</div>
+      <div class="overall-sub" id="ovSub">0 / 0 সম্পন্ন</div>
+      <div class="overall-bar"><div class="overall-fill" id="ovFill" style="width:0%"></div></div>
+    </div>
+    <div class="overall-right">
+      <div class="overall-pct" id="ovPct">0%</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="টপিক খুঁজুন..." aria-label="টপিক খুঁজুন">
+    </div>
+    <button class="btn-reset" id="resetBtn" aria-label="সব রিসেট করুন">
+      <i class="fas fa-rotate-left"></i> সব রিসেট
+    </button>
+  </div>
+
+  <div class="no-result" id="noResult">
+    <i class="fas fa-magnifying-glass"></i>
+    কোনো টপিক পাওয়া যায়নি
+  </div>
+
+  <main id="subjectList"></main>
+
+</div>
+
+<script>
+const SUBJECTS = [
+  {
+    id:'b1', name:'বাংলা ১ম পত্র', code:'101', icon:'fa-book-open', color:'#e8a825',
+    sections:[
+      { name:'গদ্য', color:'#e8a825', items:[
+        {k:'b1-0',t:'প্রত্যুপকার',a:'ঈশ্বরচন্দ্র বিদ্যাসাগর'},
+        {k:'b1-1',t:'সুভা',a:'রবীন্দ্রনাথ ঠাকুর'},
+        {k:'b1-2',t:'বই পড়া',a:'প্রমথ চৌধুরী'},
+        {k:'b1-3',t:'আম-আঁটির ভেঁপু',a:'বিভূতিভূষণ বন্দ্যোপাধ্যায়'},
+        {k:'b1-4',t:'মানুষ মুহম্মদ (স.)',a:'মোহাম্মদ ওয়াজেদ আলী'},
+        {k:'b1-5',t:'নিমগাছ',a:'বনফুল'},
+        {k:'b1-6',t:'শিক্ষা ও মনুষ্যত্ব',a:'মোতাহের হোসেন চৌধুরী'},
+        {k:'b1-7',t:'পুবাস বন্ধু',a:'সৈয়দ মুজতবা আলী'},
+        {k:'b1-8',t:'একুশের গল্প',a:'জহির রায়হান'}
+      ]},
+      { name:'কবিতা', color:'#ec4899', items:[
+        {k:'b1-9',t:'কপোতাক্ষ নদ',a:'মাইকেল মধুসূদন দত্ত'},
+        {k:'b1-10',t:'জীবন বিনিময়',a:'গোলাম মোস্তফা'},
+        {k:'b1-11',t:'ওমর ফারুক',a:'কাজী নজরুল ইসলাম'},
+        {k:'b1-12',t:'সেই দিন এই মাঠ',a:'জীবনানন্দ দাশ'},
+        {k:'b1-13',t:'বৃষ্টি',a:'ফররুখ আহমদ'},
+        {k:'b1-14',t:'আমি কোনো আগন্তুক নই',a:'আহসান হাবীব'},
+        {k:'b1-15',t:'তোমাকে পাওয়ার জন্য হে স্বাধীনতা',a:'শামসুর রাহমান'},
+        {k:'b1-16',t:'বৈশাখ',a:'আল মাহমুদ'}
+      ]},
+      { name:'উপন্যাস', color:'#a78bfa', items:[
+        {k:'b1-17',t:'১৯৭১',a:'হুমায়ূন আহমেদ'}
+      ]}
+    ]
+  },
+  {
+    id:'b2', name:'বাংলা ২য় পত্র', code:'102', icon:'fa-pen-fancy', color:'#f97316',
+    sections:[
+      { name:'ব্যাকরণ অংশ', color:'#f97316', items:[
+        {k:'b2-0',t:'ধ্বনি ও বর্ণ'},{k:'b2-1',t:'স্বরধ্বনি'},{k:'b2-2',t:'ব্যঞ্জনধ্বনি'},
+        {k:'b2-3',t:'বর্ণের উচ্চারণ'},{k:'b2-4',t:'শব্দ ও পদের গঠন'},
+        {k:'b2-5',t:'উপসর্গ দিয়ে শব্দ গঠন'},{k:'b2-6',t:'প্রত্যয় দিয়ে শব্দ গঠন'},
+        {k:'b2-7',t:'সমাস প্রক্রিয়ায় শব্দ গঠন'},{k:'b2-8',t:'শব্দের শ্রেণিবিভাগ'},
+        {k:'b2-9',t:'বিশেষ্য'},{k:'b2-10',t:'সর্বনাম'},{k:'b2-11',t:'বিশেষণ'},
+        {k:'b2-12',t:'ক্রিয়া'},{k:'b2-13',t:'ক্রিয়া বিশেষণ'},{k:'b2-14',t:'অনুসর্গ'},
+        {k:'b2-15',t:'যোজক'},{k:'b2-16',t:'আবেগ'},{k:'b2-17',t:'বাক্যের অংশ ও শ্রেণিবিভাগ'},
+        {k:'b2-18',t:'বাক্যের বর্গ'},{k:'b2-19',t:'উদ্দেশ্য ও বিধেয়'},
+        {k:'b2-20',t:'সরল, জটিল ও যৌগিক বাক্য'},{k:'b2-21',t:'বাগর্থ'},
+        {k:'b2-22',t:'বাগধারা'},{k:'b2-23',t:'প্রতিশব্দ'},{k:'b2-24',t:'বিপরীত শব্দ'},
+        {k:'b2-25',t:'শব্দজোড়'}
+      ]},
+      { name:'নির্মিতি অংশ', color:'#06b6d4', items:[
+        {k:'b2-26',t:'অনুচ্ছেদ'},{k:'b2-27',t:'সারাংশ ও সারমর্ম'},
+        {k:'b2-28',t:'ভাব-সম্প্রসারণ'},{k:'b2-29',t:'চিঠিপত্র'},
+        {k:'b2-30',t:'সংবাদ প্রতিবেদন'},{k:'b2-31',t:'প্রবন্ধ'}
+      ]}
+    ]
+  },
+  {
+    id:'e1', name:'English 1st Paper', code:'107', icon:'fa-globe', color:'#3b82f6',
+    sections:[
+      { name:'Reading Units', color:'#3b82f6', items:[
+        {k:'e1-0',t:'Unit 1: Sense of Self'},
+        {k:'e1-1',t:'Unit 2: Climate Change'},
+        {k:'e1-2',t:'Unit 3: Pastimes'},
+        {k:'e1-3',t:'Unit 6: Our Neighbours'},
+        {k:'e1-4',t:'Unit 10: Dreams'},
+        {k:'e1-5',t:'Unit 11: Reading from English Literature'},
+        {k:'e1-6',t:'Unit 13: Loneliness'},
+        {k:'e1-7',t:'Unit 16: Graffiti'},
+        {k:'e1-8',t:'Unseen Passage (Information transfer, Summarizing, Matching, Re-arrange)'}
+      ]},
+      { name:'Writing Part', color:'#a78bfa', items:[
+        {k:'e1-9',t:'Completing story'},
+        {k:'e1-10',t:'Describing graphs and charts'},
+        {k:'e1-11',t:'Writing dialogue'},
+        {k:'e1-12',t:'Writing letters / e-mail (Formal)'}
+      ]}
+    ]
+  },
+  {
+    id:'e2', name:'English 2nd Paper', code:'108', icon:'fa-spell-check', color:'#06b6d4',
+    sections:[
+      { name:'Grammar', color:'#06b6d4', items:[
+        {k:'e2-0',t:'Adjectives (Articles, Determiners, Degree of Comparisons, Quantifiers)'},
+        {k:'e2-1',t:'Verbs and Tenses (Regular/Irregular, Be Verbs, Finite, Transitive/Intransitive, Infinitive/Gerunds/Participle/Modals)'},
+        {k:'e2-2',t:'Adverb and Adverbials'},
+        {k:'e2-3',t:'Prepositions'},
+        {k:'e2-4',t:'Sentences (Types, WH Questions, Tag Questions, Connectors, Punctuation & Capitalization)'}
+      ]},
+      { name:'Writing Part', color:'#34d399', items:[
+        {k:'e2-5',t:'Writing paragraph'},
+        {k:'e2-6',t:'Writing CV with cover letter'},
+        {k:'e2-7',t:'Writing short composition'}
+      ]}
+    ]
+  },
+  {
+    id:'ict', name:'তথ্য ও যোগাযোগ প্রযুক্তি', code:'154', icon:'fa-laptop-code', color:'#34d399',
+    sections:[
+      { name:'দ্বিতীয় অধ্যায়: কম্পিউটার রক্ষণাবেক্ষণ ও সাইবার নিরাপত্তা', color:'#34d399', items:[
+        {k:'ict-0',t:'কম্পিউটার রক্ষণাবেক্ষণে সফটওয়্যারের গুরুত্ব'},
+        {k:'ict-1',t:'সফটওয়্যার ইনস্টলেশন ও আনইনস্টলেশন'},
+        {k:'ict-2',t:'সফটওয়্যার ডিলিট'},
+        {k:'ict-3',t:'সাধারণ ট্রাবলশুটিং'}
+      ]},
+      { name:'চতুর্থ অধ্যায়: আমার লেখালেখি ও হিসাব', color:'#e8a825', items:[
+        {k:'ict-4',t:'ওয়ার্ডপ্রসেসরে আমার লেখার কাজ, অফিস বাটন ও অপশনসমূহ'},
+        {k:'ict-5',t:'লেখালেখির সাজসজ্জা (টেবিল, ছবি, ওয়ার্ড আর্ট, মার্জিন, লাইন ব্যবধান, পৃষ্ঠা নম্বর, বানান পরীক্ষণ)'},
+        {k:'ict-6',t:'স্প্রেডশিট ও আমার হিসাব নিকাশ (বিশ্লেষণ, ব্যবহারের ক্ষেত্র, গুণ/ভাগ/শতকরা নির্ণয়)'}
+      ]},
+      { name:'পঞ্চম অধ্যায়: মাল্টিমিডিয়া ও গ্রাফিক্স', color:'#ec4899', items:[
+        {k:'ict-7',t:'মাল্টিমিডিয়ার ধারণা ও মাধ্যমসমূহ'},
+        {k:'ict-8',t:'প্রেজেন্টেশন সফটওয়্যার (স্লাইড তৈরি, সংরক্ষণ, ব্যাকগ্রাউন্ড, ট্রানজিশন, ছবি/ভিডিও যুক্তকরণ)'}
+      ]},
+      { name:'ষষ্ঠ অধ্যায়: প্রোগ্রামিংয়ের মাধ্যমে সমস্যার সমাধান', color:'#a78bfa', items:[
+        {k:'ict-9',t:'সমস্যা সমাধানে প্রোগ্রামিং ও প্রোগ্রামিং ভাষা'},
+        {k:'ict-10',t:'মেশিন কোড / মেশিন ভাষা'},
+        {k:'ict-11',t:'পাইথনে প্রোগ্রামিংয়ের যাত্রা শুরু, ভ্যারিয়েবলের নামকরণ'},
+        {k:'ict-12',t:'ভ্যারিয়েবলে ডেটা সংরক্ষণ, ডেটা টাইপ, রূপান্তর'},
+        {k:'ict-13',t:'প্রোগ্রামে ডেটা ইনপুট নেওয়া'},
+        {k:'ict-14',t:'গাণিতিক অপারেশন, তুলনা অপারেটর'},
+        {k:'ict-15',t:'প্রোগ্রামে শর্তের ব্যবহার, লুপের ব্যবহার'}
+      ]}
+    ]
+  }
+];
+
+const SKEY = 'ndc26_tracker';
+function load(){ try{ return JSON.parse(localStorage.getItem(SKEY))||{} }catch(e){ return {} } }
+function save(k,v){ const s=load(); s[k]=v; localStorage.setItem(SKEY,JSON.stringify(s)); }
+function clearAll(){ localStorage.removeItem(SKEY); }
+
+function allKeys(){
+  const keys=[];
+  SUBJECTS.forEach(s=>s.sections.forEach(sec=>sec.items.forEach(it=>keys.push(it.k))));
+  return keys;
+}
+function subjectKeys(sid){
+  const s=SUBJECTS.find(x=>x.id===sid);
+  if(!s) return [];
+  const keys=[];
+  s.sections.forEach(sec=>sec.items.forEach(it=>keys.push(it.k)));
+  return keys;
+}
+
+function updateOverall(){
+  const state=load(), keys=allKeys();
+  const total=keys.length, done=keys.filter(k=>state[k]).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('ovSub').textContent=`${done} / ${total} সম্পন্ন`;
+  document.getElementById('ovPct').textContent=pct+'%';
+  document.getElementById('ovFill').style.width=pct+'%';
+}
+function updateSubject(sid){
+  const state=load(), keys=subjectKeys(sid);
+  const total=keys.length, done=keys.filter(k=>state[k]).length;
+  const pct=total?Math.round(done/total*100):0;
+  const ce=document.getElementById('cnt-'+sid);
+  const pe=document.getElementById('pct-'+sid);
+  const fe=document.getElementById('fill-'+sid);
+  if(ce) ce.textContent=`${done}/${total}`;
+  if(pe) pe.textContent=pct+'%';
+  if(fe) fe.style.width=pct+'%';
+  const sub=SUBJECTS.find(x=>x.id===sid);
+  if(sub) sub.sections.forEach((sec,i)=>{
+    const st=sec.items.map(it=>it.k);
+    const sd=st.filter(k=>state[k]).length;
+    const el=document.getElementById('sec-cnt-'+sid+'-'+i);
+    if(el) el.textContent=`(${sd}/${st.length})`;
+  });
+}
+
+function toast(msg,icon='fa-circle-check'){
+  const box=document.getElementById('toastBox');
+  const d=document.createElement('div');
+  d.className='toast';
+  d.innerHTML=`<i class="fas ${icon}" style="color:var(--green)"></i>${msg}`;
+  box.appendChild(d);
+  setTimeout(()=>{ if(d.parentNode) d.remove(); },2800);
+}
+
+function showResetModal(){
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  ov.innerHTML=`
+    <div class="modal-box">
+      <div class="modal-icon"><i class="fas fa-triangle-exclamation"></i></div>
+      <div class="modal-title">সব রিসেট করবেন?</div>
+      <div class="modal-desc">আপনার সমস্ত চেকমার্ক মুছে যাবে এবং এটি আর ফিরে পাওয়া যাবে না।</div>
+      <div class="modal-btns">
+        <button class="modal-btn cancel" id="mCancel">না, রাখি</button>
+        <button class="modal-btn danger" id="mConfirm">হ্যাঁ, রিসেট করুন</button>
+      </div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#mCancel').onclick=()=>ov.remove();
+  ov.querySelector('#mConfirm').onclick=()=>{ clearAll(); ov.remove(); render(); toast('সব রিসেট হয়ে গেছে','fa-rotate-left'); };
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.remove(); });
+}
+
+function toggleSub(sid){
+  const body=document.getElementById('body-'+sid);
+  const chev=document.getElementById('chev-'+sid);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function onCheck(key,checked){
+  save(key,checked);
+  const label=document.getElementById('lbl-'+key);
+  const box=label.querySelector('.chk-box');
+  if(checked){
+    label.classList.add('done');
+    box.classList.add('pulse');
+    setTimeout(()=>box.classList.remove('pulse'),500);
+  } else {
+    label.classList.remove('done');
+  }
+  for(const s of SUBJECTS){
+    if(s.sections.some(sec=>sec.items.some(it=>it.k===key))){
+      updateSubject(s.id);
+      break;
+    }
+  }
+  updateOverall();
+  if(checked) toast('সেভ হয়ে গেছে');
+}
+
+function onSearch(q){
+  q=q.toLowerCase().trim();
+  const cards=document.querySelectorAll('.subject-card');
+  let anyVisible=false;
+  cards.forEach(card=>{
+    const items=card.querySelectorAll('.chk-item');
+    let cardHas=false;
+    items.forEach(it=>{
+      const txt=(it.dataset.search||'').toLowerCase();
+      if(!q||txt.includes(q)){ it.classList.remove('filtered-out'); cardHas=true; }
+      else it.classList.add('filtered-out');
+    });
+    if(cardHas){ card.classList.remove('hidden'); anyVisible=true; }
+    else card.classList.add('hidden');
+  });
+  document.getElementById('noResult').style.display=anyVisible?'none':'block';
+}
+
+function render(){
+  const container=document.getElementById('subjectList');
+  container.innerHTML='';
+  const state=load();
+
+  SUBJECTS.forEach(sub=>{
+    const sKeys=subjectKeys(sub.id);
+    const sTotal=sKeys.length, sDone=sKeys.filter(k=>state[k]).length;
+    const sPct=sTotal?Math.round(sDone/sTotal*100):0;
+
+    const card=document.createElement('div');
+    card.className='subject-card';
+    card.dataset.subject=sub.id;
+
+    let h=`<div class="sub-header" onclick="toggleSub('${sub.id}')" role="button" tabindex="0" aria-expanded="false">
+      <div class="sub-icon" style="background:${sub.color}15;color:${sub.color}"><i class="fas ${sub.icon}"></i></div>
+      <div class="sub-info">
+        <div class="sub-title-row">
+          <span class="sub-name">${sub.name}</span>
+          <span class="sub-code">কোড: ${sub.code}</span>
+        </div>
+        <div class="sub-progress-row">
+          <div class="sub-bar"><div class="sub-fill" id="fill-${sub.id}" style="width:${sPct}%;background:${sub.color}"></div></div>
+          <span class="sub-count" id="cnt-${sub.id}">${sDone}/${sTotal}</span>
+          <span class="sub-pct" id="pct-${sub.id}" style="color:${sub.color}">${sPct}%</span>
+        </div>
+      </div>
+      <i class="fas fa-chevron-down sub-chevron" id="chev-${sub.id}"></i>
+    </div>`;
+
+    let b=`<div class="sub-body" id="body-${sub.id}">`;
+    sub.sections.forEach((sec,si)=>{
+      const secKeys=sec.items.map(it=>it.k);
+      const secDone=secKeys.filter(k=>state[k]).length;
+      b+=`<div class="sec-div"><span class="sec-label" style="color:${sec.color}"><i class="fas fa-circle"></i>${sec.name} <span id="sec-cnt-${sub.id}-${si}" style="color:var(--fg3);font-weight:400">(${secDone}/${secKeys.length})</span></span></div>`;
+      sec.items.forEach(it=>{
+        const chk=state[it.k]||false;
+        const searchText=[it.t, it.a||'', sub.name, sec.name].join(' ');
+        const authorHTML=it.a?`<span class="author" style="color:${sub.color}">${it.a}</span>`:'';
+        b+=`<label class="chk-item ${chk?'done':''}" id="lbl-${it.k}" data-search="${searchText}">
+          <input type="checkbox" ${chk?'checked':''} onchange="onCheck('${it.k}',this.checked)">
+          <div class="chk-box"><i class="fas fa-check"></i></div>
+          <div>
+            <div class="chk-title">${it.t}</div>
+            ${authorHTML?`<div class="chk-meta">${authorHTML}</div>`:''}
+          </div>
+        </label>`;
+      });
+    });
+    b+=`</div>`;
+
+    card.innerHTML=h+b;
+    container.appendChild(card);
+  });
+
+  updateOverall();
+  setTimeout(()=>toggleSub('b1'),80);
+}
+
+document.getElementById('resetBtn').addEventListener('click',showResetModal);
+
+let searchTimer;
+document.getElementById('searchInput').addEventListener('input',e=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>onSearch(e.target.value),150);
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('sub-header')){
+    e.target.click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
